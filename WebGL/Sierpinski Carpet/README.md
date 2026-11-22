@@ -1,11 +1,6 @@
-## Computer Graphics HW1
+## HW1 Sierpinski Carpet
 2026-2<br>
-Sierpinski Carpet implementation using WebGL.
-
-Basic server.py added for visualization.
-```py
-python server.py
-```
+Sierpinski Carpet implementation.
 
 ### V1
 Implements the carpet with fixed color/depth
