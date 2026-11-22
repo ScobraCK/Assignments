@@ -1,6 +1,6 @@
-## HW2 Earth Bump Map
+## HW2 Earth 3D Model
 2026-2<br>
-Using a bump map texture simulate earth on a sphere. 
+Using a bump map texture simulate a 3D model of earth on a sphere. Test server code provided in parent folder ../WebGL
 
 Elevation data from: https://www.temis.nl/data/gmted2010/
 

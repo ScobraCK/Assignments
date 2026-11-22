@@ -4,7 +4,7 @@ Collection of assignment using WebGL.
 Read README.md in each assignment folder for details.
 
 - HW1 Sierpinski Carpet
-- HW2 Earth Bump Map
+- HW2 Earth 3D Model
 
 Basic server.py added for visualization.
 ```py
