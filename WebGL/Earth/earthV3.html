@@ -4,7 +4,7 @@
 attribute vec4 vPosition;
 attribute vec4 vNormal;
 attribute vec2 vTexCoord;
-attribute vec4 vDiffuseProduct;
+//attribute vec4 vDiffuseProduct;
 
 uniform vec4 lightPosition;
 uniform mat4 modelViewMatrix;
@@ -20,10 +20,8 @@ void main()
     gl_Position = projectionMatrix*modelViewMatrix*vPosition;
 
     fTexCoord = vTexCoord;
-    //fDiffuseProduct = vDiffuseProduct;
+    //fDiffuseProduct = vDiffuseProduct;  // Unused. Changed to texture instead.
     vec3 eyeLightPos = lightPosition.xyz;
-
-    //vec3 eyeLightPos = normalize(lightPosition.xyz);
 
     /* normal, tangent and binormal in eye coordinates */
     // assume sphere so tangent is calculated from the normal vector

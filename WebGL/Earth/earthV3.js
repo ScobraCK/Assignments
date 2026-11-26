@@ -162,7 +162,7 @@ var render = function(){
         0.0
     );
 
-    // try and counteract rotate. When tilt nears 45 it doesn't work as intended.
+    // try and counteract rotate. Affected by tilt in unintended manner but keeps light direction static.
     // Even if not perfect, no idea why this even works.
     lightPos = mult(rotateX(-tilt), lightPos);
     lightPos = mult(rotateY(-rotateTheta), lightPos);
@@ -344,6 +344,7 @@ function getTexCoord(i, j) {
     return vec2(1-j/(nlon-1), i/(nlat-1));
 }
 
+// Use texture instead of attribute diffuseProduct
 // function getColor(i, j) {
 //     var i_, j_;
 //     if (i < 0) {
