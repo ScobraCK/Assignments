@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<script id="vertex-shader-basic" type="x-shader/x-vertex">
+attribute vec4 vPosition;
+attribute vec4 vNormal;
+
+varying vec3 N, L, E;
+
+uniform mat4 worldMatrix;  // unique for each object
+uniform mat4 viewMatrix;  // lookAt
+uniform mat4 projectionMatrix;
+uniform vec4 lightPosition;
+
+void main()
+{   
+    mat4 modelViewMatrix = viewMatrix * worldMatrix;  // combine object transformation with view
+    vec3 pos = (modelViewMatrix * vPosition).xyz;
+    
+    L = normalize( lightPosition.xyz - pos );
+    
+    E =  -normalize(pos);
+    // use modelViewMatrix instead of normalMatrix since no non-uniform scaling.
+    // shadedSphere1.js line 195 comment.
+    N = normalize((modelViewMatrix*vNormal).xyz);
+
+    gl_Position = projectionMatrix * modelViewMatrix * vPosition;
+    
+}
+</script>
+
+<script id="fragment-shader-basic" type="x-shader/x-fragment">
+precision mediump float;
+
+varying vec3 N, L, E;
+
+uniform vec4 ambient;
+uniform vec4 diffuse;
+uniform vec4 specular;
+uniform float shininess;
+
+void main()
+{    
+    vec4 fColor;
+    
+    vec3 H = normalize( L + E );
+    vec4 ambient = ambient;
+
+    float Kd = max( dot(L, N), 0.0 );
+    vec4  diffuse = Kd*diffuse;
+
+    float Ks = pow( max(dot(N, H), 0.0), shininess );
+    vec4  specular = Ks * specular;
+    
+    if( dot(L, N) < 0.0 ) specular = vec4(0.0, 0.0, 0.0, 1.0);
+
+    gl_FragColor = ambient + diffuse + specular;
+}
+</script>
+
+<!-- Program using textures -->
+<script id="vertex-shader-texture" type="x-shader/x-vertex">
+attribute vec4 vPosition;
+attribute vec4 vNormal;
+attribute vec2 vTexCoord;
+
+varying vec3 N, L, E;
+varying vec2 fTexCoord;
+
+uniform mat4 worldMatrix;
+uniform mat4 viewMatrix;
+uniform mat4 projectionMatrix;
+uniform vec4 lightPosition;
+
+void main()
+{   
+    mat4 modelViewMatrix = viewMatrix * worldMatrix;
+    vec3 pos = (modelViewMatrix * vPosition).xyz;
+    
+    // check for directional light
+    L = normalize( lightPosition.xyz - pos );
+    
+    E =  -normalize(pos);
+    N = normalize((modelViewMatrix*vNormal).xyz);
+
+    gl_Position = projectionMatrix * modelViewMatrix * vPosition;
+    fTexCoord = vTexCoord;
+}
+</script>
+
+<script id="fragment-shader-texture" type="x-shader/x-fragment">
+precision mediump float;
+
+varying vec3 N, L, E;
+varying vec2 fTexCoord;
+
+uniform vec4 ambient;
+uniform vec4 diffuse;
+uniform vec4 specular;
+uniform float shininess;
+uniform sampler2D texMap;
+
+void main()
+{    
+    vec3 H = normalize( L + E );
+    
+    vec4 texColor = texture2D(texMap, fTexCoord);
+
+    float Kd = max( dot(L, N), 0.0 );
+    vec4  diffuse = Kd*diffuse*texColor;  // set diffuse as [1.0, 1.0, 1.0, 1.0] to use only texColor
+
+    float Ks = pow( max(dot(N, H), 0.0), shininess );
+    vec4  specular = Ks * specular;
+    
+    if( dot(L, N) < 0.0 ) specular = vec4(0.0, 0.0, 0.0, 1.0);
+
+    gl_FragColor = vec4(ambient + diffuse + specular);
+}
+</script>
+
+<!-- Vertex shader for instanced drawing -->
+<script id="vertex-shader-instanced" type="x-shader/x-vertex">
+attribute vec4 vPosition;
+attribute vec4 vNormal;
+attribute vec2 vTexCoord;
+attribute mat4 vWorld;  // each instance will have difference location, rotation etc
+
+varying vec3 N, L, E;
+varying vec2 fTexCoord;
+
+uniform mat4 viewMatrix;
+uniform mat4 projectionMatrix;
+uniform vec4 lightPosition;
+
+void main()
+{   
+    mat4 modelViewMatrix = viewMatrix * vWorld;
+    vec3 pos = (modelViewMatrix * vPosition).xyz;
+    
+    // check for directional light
+    L = normalize( lightPosition.xyz - pos );
+    
+    E =  -normalize(pos);
+    N = normalize((modelViewMatrix*vNormal).xyz);
+
+    gl_Position = projectionMatrix * modelViewMatrix * vPosition;
+    fTexCoord = vTexCoord;
+}
+</script>
+
+<script type="text/javascript" src="../Common/webgl-utils.js"></script>
+<script type="text/javascript" src="../Common/initShaders.js"></script>
+<script type="text/javascript" src="../Common/MV.js"></script>
+<script type="text/javascript" src="watchtower.js"></script>
+<script type="text/javascript" src="watchtower-utils.js"></script>
+<script type="text/javascript" src="watchtower-geometries.js"></script>
+<script type="text/javascript" src="watchtower-obj-parser.js"></script>
+
+<body>
+<canvas id="gl-canvas" width="1440" height="720">
+Oops ... your browser doesn't support the HTML5 canvas element
+</canvas>
+<p>WASD to move camera</p>
+<div>
+Light Radius: <span id="lightRadiusValue">30</span>
+<br>
+0 <input id="lightRadius" type="range" min="0" max="50" value="30"> 50
+</div>
+
+<div>
+Light Theta: <span id="lightThetaValue">60</span>
+<br>
+0 <input id="lightTheta" type="range" min="0" max="90" value="60"> 90
+</div>
+
+<div>
+Light Phi: <span id="lightPhiValue">0</span>
+<br>
+0 <input id="lightPhi" type="range" min="0" max="360" value="0"> 360
+</div>
+
+<div>
+Eye Height: <span id="eyeHeightValue">5</span>
+<br>
+0 <input id="eyeHeight" type="range" min="1" max="25" value="5"> 25
+</div>
+
+<div>
+FoV: <span id="fovValue">60</span>
+<br>
+0 <input id="fov" type="range" min="10" max="120" value="60"> 120
+</div>
+
+<div>
+Number of Trees: <span id="numTreeValue">1000</span>
+<br>
+0 <input id="numTrees" type="range" min="0" max="5000" value="1000", step="10"> 5000
+</div>
+
+<div>
+Show 3rd Person View: <input id="toggleView" type="checkbox" checked>
+</div>
+
+<div>
+Show View Volume: <input id="toggleViewVolume" type="checkbox" checked>
+</div>
+
+<img id = "texImage" src = "grass1024.jpg" hidden></img>
+<img id = "Texture1" src = "Texture1.png" hidden></img>
+<img id = "Texture3" src = "Texture3.png" hidden></img>
+</body>
+</html>
